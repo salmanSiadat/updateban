@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'ir.robino.releasewatch'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ir.robino.releasewatch.oss'
+        minSdk 26
+        targetSdk 34
+        versionCode 11
+        versionName '0.8.1'
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.dev' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
