@@ -1,0 +1,109 @@
+name: Build ReleaseWatch APK
+run-name: ReleaseWatch 1.0 · ${{ inputs.signed_release && 'signed APK' || 'CI test APK' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      signed_release:
+        description: Build with the maintainer's release signer (requires release-signing secrets)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: releasewatch-apk-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Never publish a GitHub Release from this workflow.
+    if: github.repository == 'salmanSiadat/updateban' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: ${{ inputs.signed_release && 'release-signing' || 'build-preview' }}
+    steps:
+      - name: Check out the verified 1.0 candidate
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: 986ba5063bb1c9400f1d9597ab7e58f206a240df
+          persist-credentials: false
+
+      - name: Prepare Android SDK and pinned JVM test inputs
+        shell: bash
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          : "${sdk:?Android SDK unavailable on runner}"
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$manager" ]]; then manager="$(command -v sdkmanager)"; fi
+          "$manager" --sdk_root="$sdk" "platforms;android-34" "build-tools;34.0.0"
+          echo "ANDROID_JAR=$sdk/platforms/android-34/android.jar" >> "$GITHUB_ENV"
+          echo "BUILD_TOOLS=$sdk/build-tools/34.0.0" >> "$GITHUB_ENV"
+          tmp="$RUNNER_TEMP/releasewatch-jvm"
+          mkdir -p "$tmp"
+          curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.39.0/ecj-3.39.0.jar -o "$tmp/ecj.jar"
+          curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o "$tmp/json.jar"
+          echo "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948  $tmp/ecj.jar" | sha256sum -c -
+          echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  $tmp/json.jar" | sha256sum -c -
+          echo "ECJ_JAR=$tmp/ecj.jar" >> "$GITHUB_ENV"
+          echo "JSON_JAR=$tmp/json.jar" >> "$GITHUB_ENV"
+
+      - name: Verify the candidate
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "986ba5063bb1c9400f1d9597ab7e58f206a240df"
+          bash run-tests.sh
+          python3 tests/check_locales.py
+
+      - name: Build a separate CI test APK
+        if: ${{ ! inputs.signed_release }}
+        shell: bash
+        run: |
+          sed -i 's/app_id="\$app_id.dev"/app_id="\$app_id.ci"/' build-cli.sh
+          bash build-cli.sh dev
+          apk=build-cli/ReleaseWatch-1.0.0-dev.apk
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$apk"
+          metadata="$("$BUILD_TOOLS/aapt2" dump badging "$apk")"
+          grep -q "name='ir.robino.releasewatch.oss.ci' versionCode='14' versionName='1.0.0'" <<< "$metadata"
+          mkdir apk-out
+          cp "$apk" apk-out/ReleaseWatch-1.0.0-CI-TEST.apk
+
+      - name: Build and verify official APK
+        if: ${{ inputs.signed_release }}
+        shell: bash
+        env:
+          KS_B64: ${{ secrets.RELEASEWATCH_KEYSTORE_B64 }}
+          RELEASEWATCH_KEY_ALIAS: ${{ secrets.RELEASEWATCH_KEY_ALIAS }}
+          RELEASEWATCH_STOREPASS: ${{ secrets.RELEASEWATCH_STOREPASS }}
+          RELEASEWATCH_KEYPASS: ${{ secrets.RELEASEWATCH_KEYPASS }}
+          RELEASEWATCH_CERT_SHA256: ${{ vars.RELEASEWATCH_CERT_SHA256 }}
+        run: |
+          : "${KS_B64:?Add the release-signing environment keystore secret}"
+          : "${RELEASEWATCH_CERT_SHA256:?Add the trusted release certificate SHA-256 variable}"
+          keyfile="$(mktemp "$RUNNER_TEMP/releasewatch-key.XXXXXXXX")"
+          trap 'rm -f -- "$keyfile"' EXIT
+          chmod 600 "$keyfile"
+          printf '%s' "$KS_B64" | base64 --decode > "$keyfile"
+          unset KS_B64
+          export RELEASEWATCH_KEYSTORE="$keyfile"
+          bash build-cli.sh release
+          apk=build-cli/ReleaseWatch-1.0.0-universal.apk
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$apk"
+          metadata="$("$BUILD_TOOLS/aapt2" dump badging "$apk")"
+          grep -q "name='ir.robino.releasewatch.oss' versionCode='14' versionName='1.0.0'" <<< "$metadata"
+          mkdir apk-out
+          cp "$apk" apk-out/
+          (cd apk-out; sha256sum ReleaseWatch-1.0.0-universal.apk > SHA256SUMS.txt)
+
+      - name: Upload the checked build artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ${{ inputs.signed_release && 'ReleaseWatch-1.0.0-signed' || 'ReleaseWatch-1.0.0-CI-TEST' }}
+          path: apk-out/
+          if-no-files-found: error
+          retention-days: 7
