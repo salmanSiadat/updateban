@@ -1,0 +1,18 @@
+<resources>
+  <style name="RwLight" parent="android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:fontFamily">sans</item>
+    <item name="android:colorAccent">#006649</item>
+    <item name="android:windowBackground">#F1F5F4</item>
+    <item name="android:statusBarColor">#F1F5F4</item>
+    <item name="android:navigationBarColor">#F1F5F4</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
+  </style>
+  <style name="RwDark" parent="android:style/Theme.Material.NoActionBar">
+    <item name="android:fontFamily">sans</item>
+    <item name="android:colorAccent">#8DE2BB</item>
+    <item name="android:windowBackground">#0E181C</item>
+    <item name="android:statusBarColor">#0E181C</item>
+    <item name="android:navigationBarColor">#0E181C</item>
+  </style>
+</resources>
