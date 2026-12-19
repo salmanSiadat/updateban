@@ -1,0 +1,11 @@
+<resources>
+    <string name="l10n_theme_appearance">Appearance and language</string>
+    <string name="l10n_theme_appearance_help">Choose how the app looks and which language it uses.</string>
+    <string name="l10n_theme_title">Theme</string>
+    <string name="l10n_theme_selected">Theme: %1$s</string>
+    <string name="l10n_theme_system">Follow device</string>
+    <string name="l10n_theme_light">Light</string>
+    <string name="l10n_theme_dark">Dark</string>
+    <string name="l10n_theme_help">Light and Dark apply only to ReleaseWatch. Follow device changes with Android.</string>
+    <string name="l10n_theme_save_failed">Could not save your theme preference.</string>
+</resources>

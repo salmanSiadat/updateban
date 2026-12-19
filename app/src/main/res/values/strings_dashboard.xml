@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="l10n_dash_available">Available updates</string>
+  <string name="l10n_dash_all_apps">All apps</string>
+  <string name="l10n_dash_updates_only">Updates only</string>
+  <string name="l10n_dash_prereleases">Pre-releases</string>
+  <string name="l10n_dash_check_prereleases">Check pre-releases</string>
+  <string name="l10n_dash_add_to_start">Add a repository to get started</string>
+  <string name="l10n_dash_tracking_both">Checking both stable and pre-releases</string>
+  <string name="l10n_dash_tracking_stable">Checking stable releases only</string>
+  <string name="l10n_dash_scan_both">Check stable and pre-releases</string>
+  <string name="l10n_dash_scan_stable">Check stable releases</string>
+  <string name="l10n_dash_scanning_both">Checking stable and pre-releases…</string>
+  <string name="l10n_dash_scanning_stable">Checking stable releases…</string>
+  <string name="l10n_dash_limited">GitHub is temporarily limiting requests.</string>
+  <string name="l10n_dash_scheduled_both">Both channels are checked periodically. Notifications are for stable releases only.</string>
+  <string name="l10n_dash_scheduled_stable">Stable releases are checked about every 12 hours.</string>
+  <string name="l10n_dash_not_scheduled">Automatic checks are off.</string>
+  <string name="l10n_dash_no_repos">No repositories yet</string>
+  <string name="l10n_dash_repo_hint">Add your first GitHub project in Repositories.</string>
+  <string name="l10n_dash_manage_repos">Manage repositories</string>
+  <string name="l10n_dash_no_updates">No new updates found</string>
+  <string name="l10n_dash_no_updates_hint">Only confirmed updates appear here. Select All apps to see the rest.</string>
+  <string name="l10n_dash_show_all">Show all apps</string>
+  <string name="l10n_dash_other_apps">Other apps</string>
+  <string name="l10n_dash_watched_apps">Tracked apps</string>
+  <string name="l10n_dash_notifications">Enable update notifications</string>
+  <string name="l10n_dash_unknown">Unknown</string>
+  <string name="l10n_dash_pre_release">Pre-release</string>
+  <string name="l10n_dash_stable">Stable</string>
+  <string name="l10n_dash_universal">Universal</string>
+  <string name="l10n_dash_new_ready">Newer version · Ready to download</string>
+  <string name="l10n_dash_new_pending">Newer version · File list not loaded yet</string>
+  <string name="l10n_dash_new_no_apk">Newer version · No APK in this release</string>
+  <string name="l10n_dash_new_no_compatible_apk">Newer version · No compatible APK found</string>
+  <string name="l10n_dash_waiting">Not checked yet</string>
+  <string name="l10n_dash_no_prerelease">No pre-releases found in recent releases</string>
+  <string name="l10n_dash_no_apk">No APK in this release</string>
+  <string name="l10n_dash_pending">File list not loaded yet</string>
+  <string name="l10n_dash_older">Older than the installed version</string>
+  <string name="l10n_dash_comparison_unknown">Could not tell whether this version is newer</string>
+  <string name="l10n_dash_status_unknown">Version status unknown</string>
+  <string name="l10n_dash_updates_filter">Updates (%1$s)</string>
+  <string name="l10n_dash_github_releases">GitHub releases: %1$s</string>
+  <string name="l10n_dash_installed">Installed version: %1$s</string>
+  <string name="l10n_dash_scan_error">Check failed · %1$s</string>
+  <string name="l10n_dash_download_pre">Download pre-release</string>
+  <string name="l10n_dash_download_stable">Download stable</string>
+  <string name="l10n_dash_details_pre">Pre-release details</string>
+  <string name="l10n_dash_details_stable">Stable release details</string>
+  <string name="l10n_dash_same">Same as the installed version</string>
+  <string name="l10n_dash_same_no_compatible_apk">Same as the installed version · No compatible APK</string>
+  <string name="l10n_dash_back">Back</string>
+  <string name="l10n_dash_tab_updates">Updates</string>
+  <string name="l10n_dash_tab_repos">Repositories</string>
+  <string name="l10n_dash_tab_settings">Settings</string>
+  <plurals name="l10n_dash_update_count">
+    <item quantity="one">%1$s update available</item>
+    <item quantity="other">%1$s updates available</item>
+  </plurals>
+  <plurals name="l10n_dash_tracked_count">
+    <item quantity="one">%1$s app tracked</item>
+    <item quantity="other">%1$s apps tracked</item>
+  </plurals>
+</resources>
