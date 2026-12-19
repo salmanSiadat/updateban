@@ -1,0 +1,7 @@
+{
+  "kind": "releasewatch.watch-list",
+  "schemaVersion": 1,
+  "apps": [
+    {"repo": "example/demo-app", "package": "", "manualVersion": "1.2.0"}
+  ]
+}
