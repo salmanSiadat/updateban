@@ -1,0 +1,11 @@
+<resources>
+    <string name="l10n_theme_appearance">ظاهر و زبان</string>
+    <string name="l10n_theme_appearance_help">ظاهر و زبان آپدیت‌بان رو انتخاب کن.</string>
+    <string name="l10n_theme_title">تم برنامه</string>
+    <string name="l10n_theme_selected">تم برنامه: %1$s</string>
+    <string name="l10n_theme_system">مطابق گوشی</string>
+    <string name="l10n_theme_light">روشن</string>
+    <string name="l10n_theme_dark">تیره</string>
+    <string name="l10n_theme_help">روشن و تیره فقط روی آپدیت‌بان اثر دارن. حالت مطابق گوشی با تم اندروید عوض می‌شه.</string>
+    <string name="l10n_theme_save_failed">ذخیرهٔ تم انجام نشد.</string>
+</resources>

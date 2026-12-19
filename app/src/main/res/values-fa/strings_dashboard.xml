@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="l10n_dash_available">آپدیت‌های موجود</string>
+  <string name="l10n_dash_all_apps">همهٔ برنامه‌ها</string>
+  <string name="l10n_dash_updates_only">فقط آپدیت‌دارها</string>
+  <string name="l10n_dash_prereleases">پیش‌انتشارها</string>
+  <string name="l10n_dash_check_prereleases">بررسی پیش‌انتشارها</string>
+  <string name="l10n_dash_add_to_start">برای شروع، یک ریپو اضافه کن</string>
+  <string name="l10n_dash_tracking_both">پایدار و آزمایشی بررسی می‌شوند</string>
+  <string name="l10n_dash_tracking_stable">فقط نسخه‌های پایدار بررسی می‌شوند</string>
+  <string name="l10n_dash_scan_both">بررسی پایدار و پیش‌انتشار</string>
+  <string name="l10n_dash_scan_stable">بررسی نسخه‌های پایدار</string>
+  <string name="l10n_dash_scanning_both">در حال بررسی پایدار و پیش‌انتشار…</string>
+  <string name="l10n_dash_scanning_stable">در حال بررسی نسخه‌های پایدار…</string>
+  <string name="l10n_dash_limited">گیت‌هاب موقتاً تعداد درخواست‌ها را محدود کرده.</string>
+  <string name="l10n_dash_scheduled_both">بررسی دوره‌ای هر دو نسخه؛ اعلان فقط برای پایدار</string>
+  <string name="l10n_dash_scheduled_stable">بررسی دوره‌ای نسخه‌های پایدار حدود هر ۱۲ ساعت</string>
+  <string name="l10n_dash_not_scheduled">بررسی خودکار فعال نیست.</string>
+  <string name="l10n_dash_no_repos">هنوز ریپویی نداری</string>
+  <string name="l10n_dash_repo_hint">در بخش ریپوها، اولین پروژهٔ گیت‌هاب را اضافه کن.</string>
+  <string name="l10n_dash_manage_repos">مدیریت ریپوها</string>
+  <string name="l10n_dash_no_updates">آپدیت جدیدی پیدا نشد</string>
+  <string name="l10n_dash_no_updates_hint">فقط نسخه‌هایی اینجا می‌آیند که جدیدتر بودنشان مشخص است. برای دیدن نتیجهٔ بقیه، «همهٔ برنامه‌ها» را بزن.</string>
+  <string name="l10n_dash_show_all">نمایش همهٔ برنامه‌ها</string>
+  <string name="l10n_dash_other_apps">سایر برنامه‌ها</string>
+  <string name="l10n_dash_watched_apps">برنامه‌های تحت پیگیری</string>
+  <string name="l10n_dash_notifications">فعال‌کردن اعلان آپدیت‌ها</string>
+  <string name="l10n_dash_unknown">نامشخص</string>
+  <string name="l10n_dash_pre_release">پیش‌انتشار</string>
+  <string name="l10n_dash_stable">پایدار</string>
+  <string name="l10n_dash_universal">Universal</string>
+  <string name="l10n_dash_new_ready">نسخهٔ جدیدتر · آمادهٔ دانلود</string>
+  <string name="l10n_dash_new_pending">نسخهٔ جدیدتر · فهرست فایل‌ها هنوز آماده نیست</string>
+  <string name="l10n_dash_new_no_apk">نسخهٔ جدیدتر · این انتشار APK ندارد</string>
+  <string name="l10n_dash_new_no_compatible_apk">نسخهٔ جدیدتر · فایل سازگار پیدا نشد</string>
+  <string name="l10n_dash_waiting">هنوز بررسی نشده</string>
+  <string name="l10n_dash_no_prerelease">در انتشارهای اخیر پیش‌انتشاری پیدا نشد</string>
+  <string name="l10n_dash_no_apk">این انتشار APK ندارد</string>
+  <string name="l10n_dash_pending">فهرست فایل‌ها هنوز آماده نیست</string>
+  <string name="l10n_dash_older">از نسخهٔ نصب‌شده قدیمی‌تر است</string>
+  <string name="l10n_dash_comparison_unknown">جدیدتر بودن نسخه مشخص نیست</string>
+  <string name="l10n_dash_status_unknown">وضعیت نسخه مشخص نیست</string>
+  <string name="l10n_dash_updates_filter">آپدیت‌دارها (%1$s)</string>
+  <string name="l10n_dash_github_releases">انتشارهای گیت‌هاب: %1$s</string>
+  <string name="l10n_dash_installed">نسخهٔ نصب‌شده: %1$s</string>
+  <string name="l10n_dash_scan_error">خطای بررسی · %1$s</string>
+  <string name="l10n_dash_download_pre">دانلود پیش‌انتشار</string>
+  <string name="l10n_dash_download_stable">دانلود پایدار</string>
+  <string name="l10n_dash_details_pre">جزئیات پیش‌انتشار</string>
+  <string name="l10n_dash_details_stable">جزئیات پایدار</string>
+  <string name="l10n_dash_same">همان نسخهٔ نصب‌شده</string>
+  <string name="l10n_dash_same_no_compatible_apk">همان نسخهٔ نصب‌شده · فایل سازگار نیست</string>
+  <string name="l10n_dash_back">بازگشت</string>
+  <string name="l10n_dash_tab_updates">آپدیت‌ها</string>
+  <string name="l10n_dash_tab_repos">ریپوها</string>
+  <string name="l10n_dash_tab_settings">تنظیمات</string>
+  <plurals name="l10n_dash_update_count">
+    <item quantity="one">%1$s آپدیت موجود</item>
+    <item quantity="other">%1$s آپدیت موجود</item>
+  </plurals>
+  <plurals name="l10n_dash_tracked_count">
+    <item quantity="one">%1$s برنامه تحت پیگیری</item>
+    <item quantity="other">%1$s برنامه تحت پیگیری</item>
+  </plurals>
+</resources>
