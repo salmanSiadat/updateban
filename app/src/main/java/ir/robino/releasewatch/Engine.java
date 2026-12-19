@@ -34,7 +34,28 @@ final class Engine {
             "1".equals(read(r,pre?"preApk":"apk")),count,error(r,pre));
     }
     String tag(String r,boolean pre){return read(r,pre?"preTag":"tag");}
-    String error(String r,boolean pre){return read(r,pre?"preError":"error");}
+    String error(String r,boolean pre){
+        String stored=read(r,pre?"preError":"error");
+        if(stored.isEmpty())return "";
+        Context localized=I18n.context(ctx);
+        switch(stored){
+            case "files":return localized.getString(R.string.l10n_secondary_engine_files);
+            case "connect":return localized.getString(R.string.l10n_secondary_engine_connect);
+            case "empty_assets":return localized.getString(R.string.l10n_secondary_engine_empty_assets);
+            case "limited":return localized.getString(R.string.l10n_secondary_engine_limit);
+            case "repo_missing":return localized.getString(R.string.l10n_secondary_engine_repo_missing);
+            case "release_missing":return localized.getString(R.string.l10n_secondary_engine_release_missing);
+            default:
+                if(stored.startsWith("http:")){
+                    try{
+                        int code=Integer.parseInt(stored.substring(5));
+                        if(code>=100&&code<=599)return localized.getString(R.string.l10n_secondary_engine_http,code);
+                    }catch(NumberFormatException ignored){}
+                }
+                // 0.9 and earlier persisted display text. Keep the error state, not its old language.
+                return localized.getString(R.string.l10n_secondary_engine_legacy);
+        }
+    }
     static String[] abis(){
         return Build.SUPPORTED_ABIS==null?new String[0]:Build.SUPPORTED_ABIS.clone();
     }
@@ -58,7 +79,7 @@ final class Engine {
                 if(now-p.getLong(r+":filesAttempt",0)<3600000)continue;
                 p.edit().putLong(r+":filesAttempt",now).apply();
                 try{fetch(r,false);}
-                catch(Exception e){putError(r,false,"خطا در دریافت فهرست فایل‌ها");}
+                catch(Exception e){putError(r,false,"files");}
             }
         }
     }
@@ -180,7 +201,7 @@ final class Engine {
     }
     private void scanChannel(String repo,boolean pre){
         try{fetch(repo,pre);}
-        catch(Exception ex){putError(repo,pre,"خطا در اتصال یا دریافت پاسخ");}
+        catch(Exception ex){putError(repo,pre,"connect");}
         if(!pre&&!blocked())try{maybeNotify(repo);}
         catch(RuntimeException e){android.util.Log.w("UpdateWatch","Notification unavailable",e);}
     }
@@ -210,7 +231,7 @@ final class Engine {
                     ||next.getPort()!=-1||next.getUserInfo()!=null)throw new IOException();
                 c.disconnect();url=next;
             }
-            if(code==304){putError(r,pre,assetListLoaded(r,pre)?"":"پاسخ بدون فهرست دانلود؛ دوباره بررسی کن");return;}
+            if(code==304){putError(r,pre,assetListLoaded(r,pre)?"":"empty_assets");return;}
             if(code==429||(code==403&&("0".equals(c.getHeaderField("X-RateLimit-Remaining"))
                 ||c.getHeaderField("Retry-After")!=null))){
                 long now=System.currentTimeMillis(), until=now+3600000;
@@ -221,10 +242,10 @@ final class Engine {
                     until=now+Math.max(60000,Math.min(delay,86400000));
                 }catch(RuntimeException ignored){}
                 p.edit().putLong("blockedUntil",until).apply();
-                putError(r,pre,"محدودیت موقت گیت‌هاب");return;
+                putError(r,pre,"limited");return;
             }
             if(code!=200){
-                putError(r,pre,code==404?(pre?"مخزن عمومی پیدا نشد":"مخزن عمومی یا انتشار پایدار پیدا نشد"):"پاسخ گیت‌هاب: "+code);
+                putError(r,pre,code==404?(pre?"repo_missing":"release_missing"):"http:"+code);
                 return;
             }
             ByteArrayOutputStream body=new ByteArrayOutputStream();
@@ -253,7 +274,7 @@ final class Engine {
     }
     static void channel(Context c){
         c.getSystemService(NotificationManager.class).createNotificationChannel(
-          new NotificationChannel(CHANNEL,"آپدیت‌های گیت‌هاب",NotificationManager.IMPORTANCE_DEFAULT));
+          new NotificationChannel(CHANNEL,I18n.context(c).getString(R.string.l10n_secondary_notification_channel),NotificationManager.IMPORTANCE_DEFAULT));
     }
     private void maybeNotify(String r){
         synchronized(LOCK){
@@ -271,7 +292,7 @@ final class Engine {
             PendingIntent pi=PendingIntent.getActivity(ctx,0,open,PendingIntent.FLAG_IMMUTABLE);
             boolean matched=!candidates(r,false).isEmpty();
             m.notify(r,1,new Notification.Builder(ctx,CHANNEL)
-                .setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle((matched?"آپدیت پیشنهادی: ":"انتشار جدید: ")+r)
+                .setSmallIcon(android.R.drawable.stat_notify_more).setContentTitle(I18n.context(ctx).getString(matched?R.string.l10n_secondary_notification_update:R.string.l10n_secondary_notification_new,r))
                 .setContentText(tag).setContentIntent(pi).setAutoCancel(true).build());
             p.edit().putString(r+":notified",tag).apply();
         }

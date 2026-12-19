@@ -11,7 +11,7 @@ final class RepoSearch {
         final String repo,desc;
         final boolean fork,archived;
         Result(String r,String d,boolean f,boolean a){repo=r;desc=d;fork=f;archived=a;}
-        String display(){return repo+(fork?"  ·  فورک":"")+(archived?"  ·  آرشیوشده":"")+
+        String display(String forkLabel,String archivedLabel){return repo+(fork?"  ·  "+forkLabel:"")+(archived?"  ·  "+archivedLabel:"")+
             (desc.isEmpty()?"":"\n"+desc);}
     }
     static String filter(String s){

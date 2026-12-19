@@ -6,9 +6,8 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.*;
-import android.view.Gravity;
-import android.widget.Button;
-import android.widget.TextView;
+import android.view.*;
+import android.widget.*;
 
 final class VisualStyle {
     final Context ctx;
@@ -17,10 +16,10 @@ final class VisualStyle {
     VisualStyle(Context ctx){
         this.ctx=ctx;
         dark=isDark(ctx);
-        bg=dark?0xff0e181c:0xfff1f5f4; surface=dark?0xff152328:0xffffffff;
-        subtle=dark?0xff22343a:0xffe6efec; outline=dark?0xff31484b:0xffd5e3df;
-        ink=dark?0xffeff8f5:0xff122822; muted=dark?0xffaec6be:0xff496159;
-        accent=dark?0xff91e6be:0xff00684b; onAccent=dark?0xff112e24:0xffffffff;
+        bg=dark?0xff10191f:0xfff3f6f7; surface=dark?0xff18252d:0xffffffff;
+        subtle=dark?0xff233a3b:0xffe1f1ea; outline=dark?0xff344a52:0xffd9e3e5;
+        ink=dark?0xffeef7f7:0xff102631; muted=dark?0xffadc2c7:0xff4a616a;
+        accent=dark?0xff9bebc1:0xff00664c; onAccent=dark?0xff112e24:0xffffffff;
     }
     static boolean isDark(Context ctx){
         return (ctx.getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
@@ -58,6 +57,31 @@ final class VisualStyle {
     }
     TextView text(String value,int sp,int color,boolean bold){
         TextView t=new TextView(ctx);t.setText(value);t.setTextSize(sp);t.setTextColor(color);
-        if(bold)t.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));return t;
+        t.setGravity(Gravity.START);
+        t.setLineSpacing(dp(2),1f);
+        if(bold)t.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));return t;
+    }
+    LinearLayout column(){LinearLayout v=new LinearLayout(ctx);v.setOrientation(1);return v;}
+    LinearLayout row(){return new LinearLayout(ctx);}
+    View rule(){View v=new View(ctx);v.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(1)));v.setBackgroundColor(outline);return v;}
+    void place(LinearLayout parent,View child,int margin){
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(margin);parent.addView(child,p);
+    }
+    void heading(View v){if(android.os.Build.VERSION.SDK_INT>=28)v.setAccessibilityHeading(true);}
+    LinearLayout canvas(){
+        LinearLayout page=column();page.setLayoutDirection(I18n.direction(ctx));
+        page.setPadding(dp(16),dp(15),dp(16),dp(22));page.setBackgroundColor(bg);return page;
+    }
+    ScrollView scroll(LinearLayout content){
+        ScrollView out=new ScrollView(ctx);out.setFillViewport(true);out.setVerticalScrollBarEnabled(false);
+        out.addView(content);return out;
+    }
+    LinearLayout card(LinearLayout parent){
+        LinearLayout card=column();card.setPadding(dp(15),dp(13),dp(15),dp(14));
+        card.setBackground(round(surface,20,outline));place(parent,card,parent.getChildCount()==0?0:10);return card;
+    }
+    void field(EditText e){
+        e.setBackground(round(bg,14,outline));e.setTextColor(ink);e.setHintTextColor(muted);
+        e.setTextSize(15);e.setMinHeight(dp(52));e.setPadding(dp(12),dp(9),dp(12),dp(9));
     }
 }

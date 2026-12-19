@@ -34,34 +34,20 @@ final class Dashboard {
         this.a=a;this.engine=e;this.actions=actions;ui=new VisualStyle(a);
         dark=ui.dark; bg=ui.bg; surface=ui.surface; subtle=ui.subtle; outline=ui.outline;
         ink=ui.ink; muted=ui.muted; accent=ui.accent; onAccent=ui.onAccent;
-        root=col();root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);root.setBackgroundColor(bg);
+        root=col();root.setLayoutDirection(I18n.direction(a));root.setBackgroundColor(bg);
         scroller=new ScrollView(a);scroller.setFillViewport(true);scroller.setClipToPadding(false);
         scroller.setVerticalScrollBarEnabled(false);
-        LinearLayout body=col();body.setPadding(dp(16),dp(10),dp(16),dp(24));
-        LinearLayout toolbar=row();toolbar.setGravity(Gravity.CENTER_VERTICAL);place(body,toolbar,0);
-        ImageView mark=new ImageView(a);
-        mark.setImageResource(R.drawable.rw_launcher_flat);
-        mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        LinearLayout.LayoutParams markSize=new LinearLayout.LayoutParams(dp(42),dp(42));
-        markSize.setMarginEnd(dp(10));toolbar.addView(mark,markSize);
-        LinearLayout heading=col();
-        toolbar.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
-        TextView title=text("آپدیت‌بان",24,ink,true);
-        markHeading(title);heading.addView(title);
-        heading.addView(text("مرکز به‌روزرسانی گیت‌هاب",12,muted,false));
-        Button settings=ui.button("تنظیمات",surface,ink,R.drawable.rw_settings,()->actions.settings());
-        ui.style(settings,surface,ink,14,outline);toolbar.addView(settings);
-
+        LinearLayout body=col();body.setPadding(dp(16),dp(15),dp(16),dp(20));
         LinearLayout hero=col();
         hero.setPadding(dp(16),dp(13),dp(16),dp(14));
         hero.setBackground(ui.gradient(0xff184b40,0xff122932,24));
         LinearLayout summary=row();summary.setGravity(Gravity.CENTER_VERTICAL);hero.addView(summary);
         LinearLayout summaryCopy=col();
         summary.addView(summaryCopy,new LinearLayout.LayoutParams(0,-2,1));
-        metricLabel=text("آپدیت‌های موجود",18,0xfff0fcf8,true);
+        metricLabel=text(t(R.string.l10n_dash_available),18,0xfff0fcf8,true);
         summaryCopy.addView(metricLabel);
         subtitle=text("",13,0xffc7e9dd,false);summaryCopy.addView(subtitle);
-        metric=text("۰",34,0xffbff4d9,true);metric.setGravity(Gravity.CENTER);
+        metric=text(number(0),34,0xffbff4d9,true);metric.setGravity(Gravity.CENTER);
         metric.setMinWidth(dp(64));metric.setPadding(dp(10),dp(4),dp(10),dp(4));
         metric.setBackground(ui.round(0xff26554e,16,0xff4b7168));
         summary.addView(metric);
@@ -70,23 +56,23 @@ final class Dashboard {
         progress=text("",12,0xffc7e9dd,false);
         progress.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         place(hero,progress,7);
-        place(body,hero,13);
+        place(body,hero,0);
 
         LinearLayout filters=row();
         filters.setPadding(dp(4),dp(4),dp(4),dp(4));filters.setBackground(ui.round(subtle,19,0));
-        allApps=button("همهٔ برنامه‌ها",false,()->actions.setOnlyUpdates(false));
-        onlyUpdates=button("فقط آپدیت‌دارها",false,()->actions.setOnlyUpdates(true));
+        allApps=button(t(R.string.l10n_dash_all_apps),false,()->actions.setOnlyUpdates(false));
+        onlyUpdates=button(t(R.string.l10n_dash_updates_only),false,()->actions.setOnlyUpdates(true));
         weighted(filters,allApps);weighted(filters,onlyUpdates);place(body,filters,13);
 
         LinearLayout preferences=row();preferences.setGravity(Gravity.CENTER_VERTICAL);
         preferences.setPadding(dp(12),dp(3),dp(12),dp(3));
         preferences.setBackground(ui.round(surface,16,outline));
         LinearLayout prefCopy=col();preferences.addView(prefCopy,new LinearLayout.LayoutParams(0,-2,1));
-        prefCopy.addView(text("پیش‌انتشارها",14,ink,true));
+        prefCopy.addView(text(t(R.string.l10n_dash_prereleases),14,ink,true));
         betaNote=text("",12,muted,false);prefCopy.addView(betaNote);
         preSwitch=new Switch(a);
         preSwitch.setShowText(false);preSwitch.setMinWidth(dp(48));preSwitch.setMinHeight(dp(48));
-        preSwitch.setContentDescription("بررسی پیش‌انتشارها");
+        preSwitch.setContentDescription(t(R.string.l10n_dash_check_prereleases));
         preSwitch.setOnCheckedChangeListener((v,on)->{if(!updatingSwitch)actions.setPre(on);});
         preferences.addView(preSwitch);
         prefCopy.setOnClickListener(v->{if(preSwitch.isEnabled())preSwitch.toggle();});
@@ -110,9 +96,11 @@ final class Dashboard {
     private void weighted(LinearLayout row,View v){
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMarginStart(dp(2));p.setMarginEnd(dp(2));row.addView(v,p);
     }
-    private static String number(int n){
-        StringBuilder out=new StringBuilder();for(char c:Integer.toString(n).toCharArray())out.append((char)('۰'+c-'0'));
-        return out.toString();
+    private String t(int id,Object... args){return a.getString(id,args);}
+    private Locale locale(){return a.getResources().getConfiguration().getLocales().get(0);}
+    private String number(int n){return java.text.NumberFormat.getIntegerInstance(locale()).format(n);}
+    private String count(int resource,int n){
+        return a.getResources().getQuantityString(resource,n,number(n));
     }
 
     void render(boolean busy,boolean busyPre,boolean scheduled){
@@ -127,47 +115,47 @@ final class Dashboard {
         updatingSwitch=false;
         preSwitch.setEnabled(!busy);
         metric.setText(number(updateCount));
-        metric.setContentDescription(number(updateCount)+" آپدیت موجود");
-        subtitle.setText(rows.isEmpty()?"برای شروع، یک ریپو اضافه کن":number(rows.size())+" برنامه تحت پیگیری");
-        betaNote.setText(pre?"پایدار و آزمایشی بررسی می‌شوند":"فقط نسخه‌های پایدار بررسی می‌شوند");
+        metric.setContentDescription(count(R.plurals.l10n_dash_update_count,updateCount));
+        subtitle.setText(rows.isEmpty()?t(R.string.l10n_dash_add_to_start):count(R.plurals.l10n_dash_tracked_count,rows.size()));
+        betaNote.setText(pre?t(R.string.l10n_dash_tracking_both):t(R.string.l10n_dash_tracking_stable));
         boolean blocked=System.currentTimeMillis()<engine.p.getLong("blockedUntil",0);
         scan.setEnabled(!rows.isEmpty()&&!busy&&!blocked);
         scan.setAlpha(scan.isEnabled()?1f:.62f);
-        scan.setText(pre?"بررسی پایدار و پیش‌انتشار":"بررسی نسخه‌های پایدار");
-        String summary=busy?(busyPre?"در حال بررسی پایدار و پیش‌انتشار…":"در حال بررسی نسخه‌های پایدار…")
-            :blocked?"گیت‌هاب موقتاً تعداد درخواست‌ها را محدود کرده."
-            :scheduled?(pre?"بررسی دوره‌ای هر دو نسخه؛ اعلان فقط برای پایدار":"بررسی دوره‌ای نسخه‌های پایدار حدود هر ۱۲ ساعت")
-            :"بررسی خودکار فعال نیست.";
+        scan.setText(pre?t(R.string.l10n_dash_scan_both):t(R.string.l10n_dash_scan_stable));
+        String summary=busy?(busyPre?t(R.string.l10n_dash_scanning_both):t(R.string.l10n_dash_scanning_stable))
+            :blocked?t(R.string.l10n_dash_limited)
+            :scheduled?(pre?t(R.string.l10n_dash_scheduled_both):t(R.string.l10n_dash_scheduled_stable))
+            :t(R.string.l10n_dash_not_scheduled);
         progress.setText(summary);
 
         allApps.setSelected(!only);
         onlyUpdates.setSelected(only);
         ui.style(allApps,only?Color.TRANSPARENT:surface,only?muted:ink,14,only?0:outline);
         ui.style(onlyUpdates,only?surface:Color.TRANSPARENT,only?ink:muted,14,only?outline:0);
-        onlyUpdates.setText("آپدیت‌دارها ("+number(updateCount)+")");
+        onlyUpdates.setText(t(R.string.l10n_dash_updates_filter,number(updateCount)));
 
         items.removeAllViews();
         List<WatchList.Row> visible=WatchList.visible(rows,only);
         if(rows.isEmpty()){
             LinearLayout empty=newCard();
-            empty.addView(text("هنوز ریپویی نداری",19,ink,true));
-            empty.addView(text("برای افزودن برنامه به تنظیمات ← ریپوهای اضافه‌شده برو.",14,muted,false));
-            place(empty,button("رفتن به تنظیمات",false,()->actions.settings()),12);
+            empty.addView(text(t(R.string.l10n_dash_no_repos),19,ink,true));
+            empty.addView(text(t(R.string.l10n_dash_repo_hint),14,muted,false));
+            place(empty,button(t(R.string.l10n_dash_manage_repos),false,()->actions.settings()),12);
         }else if(visible.isEmpty()){
             LinearLayout empty=newCard();
-            empty.addView(text("آپدیت جدیدی پیدا نشد",19,ink,true));
-            empty.addView(text("فقط نسخه‌هایی اینجا می‌آیند که جدیدتر بودنشان مشخص است. برای دیدن نتیجهٔ بقیه، «همهٔ برنامه‌ها» را بزن.",14,muted,false));
-            place(empty,button("نمایش همهٔ برنامه‌ها",false,()->actions.setOnlyUpdates(false)),12);
+            empty.addView(text(t(R.string.l10n_dash_no_updates),19,ink,true));
+            empty.addView(text(t(R.string.l10n_dash_no_updates_hint),14,muted,false));
+            place(empty,button(t(R.string.l10n_dash_show_all),false,()->actions.setOnlyUpdates(false)),12);
         }else{
             boolean first=true, previouslyNew=false;
             for(WatchList.Row row:visible){
-                if(first||row.newer!=previouslyNew)heading(row.newer?"آپدیت‌های موجود":
-                    updateCount>0?"سایر برنامه‌ها":"برنامه‌های تحت پیگیری");
+                if(first||row.newer!=previouslyNew)heading(row.newer?t(R.string.l10n_dash_available):
+                    updateCount>0?t(R.string.l10n_dash_other_apps):t(R.string.l10n_dash_watched_apps));
                 addCard(row.repo,pre);first=false;previouslyNew=row.newer;
             }
         }
         if(!rows.isEmpty()&&!engine.notificationsEnabled()){
-            items.addView(button("فعال‌کردن اعلان آپدیت‌ها",false,()->actions.notifications()));
+            items.addView(button(t(R.string.l10n_dash_notifications),false,()->actions.notifications()));
         }
         scroller.post(()->scroller.scrollTo(0,old));
     }
@@ -197,14 +185,14 @@ final class Dashboard {
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);icon.setBackground(ui.round(subtle,13,0));
         LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(dp(45),dp(45));ip.setMarginEnd(dp(10));identity.addView(icon,ip);
         LinearLayout labels=col();identity.addView(labels,new LinearLayout.LayoutParams(0,-2,1));
-        TextView title=text(engine.appLabel(repo),17,ink,true);markHeading(title);labels.addView(title);
-        TextView source=text(repo,12,muted,false);source.setTextDirection(View.TEXT_DIRECTION_LTR);source.setGravity(Gravity.RIGHT);labels.addView(source);
+        TextView title=text(engine.appLabel(repo),17,ink,true);title.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);markHeading(title);labels.addView(title);
+        TextView source=text(repo,12,muted,false);source.setTextDirection(View.TEXT_DIRECTION_LTR);source.setGravity(Gravity.START);labels.addView(source);
         Button github=ui.button("",subtle,ink,R.drawable.rw_external,()->actions.release(repo,""));
-        github.setContentDescription("انتشارهای گیت‌هاب: "+engine.appLabel(repo));
+        github.setContentDescription(t(R.string.l10n_dash_github_releases,android.text.BidiFormatter.getInstance(locale()).unicodeWrap(engine.appLabel(repo))));
         github.setPadding(dp(14),0,dp(14),0);identity.addView(github,new LinearLayout.LayoutParams(dp(48),dp(48)));
 
         String local=engine.local(repo);
-        TextView installed=text("نسخهٔ نصب‌شده: "+(local.isEmpty()?"نامشخص":"\u2066"+local+"\u2069"),13,muted,false);
+        TextView installed=text(t(R.string.l10n_dash_installed,local.isEmpty()?t(R.string.l10n_dash_unknown):"\u2066"+local+"\u2069"),13,muted,false);
         place(c,installed,9);
         addRelease(c,repo,false);
         if(pre)addRelease(c,repo,true);
@@ -214,7 +202,7 @@ final class Dashboard {
         String tag=engine.tag(repo,pre);
         List<ApkAssets.Choice> choices=engine.candidates(repo,pre);
         ReleaseStatus state=engine.releaseStatus(repo,pre,choices.size());
-        String channel=pre?"پیش‌انتشار":"پایدار";
+        String channel=pre?t(R.string.l10n_dash_pre_release):t(R.string.l10n_dash_stable);
         LinearLayout panel=col();panel.setPadding(dp(11),dp(8),dp(11),dp(9));
         panel.setBackground(ui.round(bg,15,0));
         place(card,panel,8);
@@ -230,19 +218,19 @@ final class Dashboard {
         LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.topMargin=dp(7);panel.addView(chip,cp);
         if(state.files){
             String pick=choices.get(0).abi;
-            Button download=ui.button("دانلود "+channel,state.isUpdate()?accent:surface,
+            Button download=ui.button(t(pre?R.string.l10n_dash_download_pre:R.string.l10n_dash_download_stable),state.isUpdate()?accent:surface,
                 state.isUpdate()?onAccent:ink,R.drawable.rw_download,()->actions.files(repo,pre));
             boolean stacked=a.getResources().getConfiguration().fontScale>=1.3f||
                 a.getResources().getConfiguration().screenWidthDp<350;
             LinearLayout actionsRow=stacked?col():row();actionsRow.setGravity(Gravity.CENTER_VERTICAL);
             if(stacked)place(actionsRow,download,0);else actionsRow.addView(download);
-            TextView abi=text(pick.equals("universal")?"Universal":pick,12,muted,false);
+            TextView abi=text(pick.equals("universal")?t(R.string.l10n_dash_universal):pick,12,muted,false);
             abi.setTextDirection(View.TEXT_DIRECTION_LTR);abi.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(0,-2,1);ap.setMarginStart(dp(5));
             if(stacked)place(actionsRow,abi,5);else actionsRow.addView(abi,ap);
             place(panel,actionsRow,8);
         }else if(!tag.isEmpty()){
-            place(panel,button("جزئیات "+channel,false,()->actions.files(repo,pre)),8);
+            place(panel,button(t(pre?R.string.l10n_dash_details_pre:R.string.l10n_dash_details_stable),false,()->actions.files(repo,pre)),8);
         }
     }
 
@@ -269,20 +257,20 @@ final class Dashboard {
 
     private String describe(String repo,boolean pre,ReleaseStatus state){
         if(state.newer){
-            if(state.files)return "نسخهٔ جدیدتر · آمادهٔ دانلود";
-            if(!engine.assetListLoaded(repo,pre))return "نسخهٔ جدیدتر · فهرست فایل‌ها هنوز آماده نیست";
+            if(state.files)return t(R.string.l10n_dash_new_ready);
+            if(!engine.assetListLoaded(repo,pre))return t(R.string.l10n_dash_new_pending);
             return state.kind==ReleaseStatus.Kind.NO_APK?
-                "نسخهٔ جدیدتر · این انتشار APK ندارد":"نسخهٔ جدیدتر · فایل سازگار پیدا نشد";
+                t(R.string.l10n_dash_new_no_apk):t(R.string.l10n_dash_new_no_compatible_apk);
         }
         switch(state.kind){
-            case ERROR: return "خطای بررسی · "+engine.error(repo,pre);
-            case WAITING: return "هنوز بررسی نشده";
-            case NONE: return "در انتشارهای اخیر پیش‌انتشاری پیدا نشد";
-            case NO_APK: return engine.assetListLoaded(repo,pre)?"این انتشار APK ندارد":"فهرست فایل‌ها هنوز آماده نیست";
-            case CURRENT: return "همان نسخهٔ نصب‌شده"+(state.files?"":" · فایل سازگار نیست");
-            case OLDER: return "از نسخهٔ نصب‌شده قدیمی‌تر است";
-            case UNKNOWN: return "جدیدتر بودن نسخه مشخص نیست";
-            default: return "وضعیت نسخه مشخص نیست";
+            case ERROR: return t(R.string.l10n_dash_scan_error,engine.error(repo,pre));
+            case WAITING: return t(R.string.l10n_dash_waiting);
+            case NONE: return t(R.string.l10n_dash_no_prerelease);
+            case NO_APK: return engine.assetListLoaded(repo,pre)?t(R.string.l10n_dash_no_apk):t(R.string.l10n_dash_pending);
+            case CURRENT: return t(state.files?R.string.l10n_dash_same:R.string.l10n_dash_same_no_compatible_apk);
+            case OLDER: return t(R.string.l10n_dash_older);
+            case UNKNOWN: return t(R.string.l10n_dash_comparison_unknown);
+            default: return t(R.string.l10n_dash_status_unknown);
         }
     }
 }
