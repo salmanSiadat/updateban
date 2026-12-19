@@ -7,7 +7,7 @@ src=app/src/main/java/ir/robino/releasewatch
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 java -jar "$ECJ_JAR" -proc:none -17 -encoding UTF-8 -cp "$JSON_JAR" -d "$out" \
-  "$src"/{Rules,WatchBackup,WatchList,ApkAssets,RepoSearch,GitHubRelease,ReleaseStatus}.java tests/*.java
-for suite in RulesTest ReleaseTest DownloadStatusTest DiscoveryTest WatchBackupTest ArchitecturePreferenceTest WatchListTest; do
+  "$src"/{Rules,WatchBackup,WatchList,ThemeMode,ApkAssets,ApkTransferPolicy,RepoSearch,GitHubRelease,ReleaseStatus}.java tests/*.java
+for suite in RulesTest ReleaseTest DownloadStatusTest DiscoveryTest WatchBackupTest ArchitecturePreferenceTest WatchListTest ApkTransferPolicyTest ThemeModeTest; do
     java -cp "$out:$JSON_JAR" "ir.robino.releasewatch.$suite"
 done

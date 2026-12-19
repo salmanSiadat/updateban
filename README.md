@@ -1,16 +1,18 @@
 # ReleaseWatch · آپدیت‌بان
 
-A Persian-first Android app for tracking releases from public GitHub repositories. It shows confirmed updates first and never installs software for you.
+A bilingual Persian/English Android app for tracking releases from public GitHub repositories. It shows confirmed updates first and hands installation to Android only when you tap Install.
 
 [فارسی](README.fa.md) · [Build and release](docs/RELEASE.md) · [MIT](LICENSE)
 
 ## What it does
 
+- Switch between Persian (RTL) and English (LTR) in **Settings → Language**. The language is stored on the device and does not change your watchlist. Android-owned screens follow device settings.
+- Choose **Follow device**, **Light**, or **Dark** in **Settings → Theme**. The app keeps the chosen theme independently of language and watchlists.
 - Follow public repositories and optionally link them to installed Android apps.
 - See stable releases and opt in to prereleases as a separate channel.
 - Prefer the selected Android architecture, falling back only to a labelled Universal APK; supported architectures are taken from the device in automatic mode.
-- Open eligible APK links in your browser. The app does not download to a private cache, inspect APK signatures, or install apps.
-- Export/import the watch list as JSON through Android’s document picker.
+- Download a selected APK inside the app with progress and cancellation. The app only follows allowed HTTPS GitHub asset hosts and holds completed APKs in a private temporary cache. When an installed app is visible, the package identity, current signer set and version code are compared before Android handles final installation. An APK not matched to an installed app is labelled accordingly. There is no silent installation or self-update.
+- Export/import the watch list as JSON through Android’s document picker. The same light/dark style covers updates, repository management, settings, app selection and downloads.
 
 ## Installation
 

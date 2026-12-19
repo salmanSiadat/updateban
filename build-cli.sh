@@ -29,9 +29,12 @@ fi
 tmp="$(mktemp -d "$out/.compile.XXXXXXXX")"
 trap 'rm -rf -- "$tmp"' EXIT
 mkdir -p "$tmp/generated" "$tmp/classes" "$tmp/dex"
+app_id="$(sed -n "s/^[[:space:]]*applicationId '\([^']*\)'.*/\1/p" app/build.gradle)"
+[[ "$app_id" =~ ^[a-zA-Z0-9._]+$ ]]
 if [[ "$mode" == dev ]]; then
-    sed 's/package="ir.robino.releasewatch.oss"/package="ir.robino.releasewatch.oss.dev"/;s/android:label="@string\/app_name"/android:label="آپدیت‌بان توسعه"/' "$manifest" > "$tmp/AndroidManifest.xml"
-    manifest="$tmp/AndroidManifest.xml"
+    app_id="$app_id.dev"
+    sed 's/android:label="@string\/app_name"/android:label="@string\/app_name_dev"/' "$manifest" > "$tmp/AndroidManifest.dev.xml"
+    manifest="$tmp/AndroidManifest.dev.xml"
     RELEASEWATCH_KEYSTORE="$out/local-dev.jks"
     RELEASEWATCH_STOREPASS=android RELEASEWATCH_KEYPASS=android RELEASEWATCH_KEY_ALIAS=releasewatch-dev
     if [[ ! -f "$RELEASEWATCH_KEYSTORE" ]]; then
@@ -39,6 +42,10 @@ if [[ "$mode" == dev ]]; then
           -alias releasewatch-dev -dname 'CN=ReleaseWatch Local Development' -keyalg RSA -keysize 2048 -validity 3650
     fi
 fi
+# Gradle gets applicationId from app/build.gradle. The standalone aapt2 build supplies it here.
+sed -e 's#<manifest xmlns:#<manifest package="'"$app_id"'" xmlns:#' \
+    -e 's/\${applicationId}/'"$app_id"'/g' "$manifest" > "$tmp/AndroidManifest.link.xml"
+manifest="$tmp/AndroidManifest.link.xml"
 export RELEASEWATCH_STOREPASS RELEASEWATCH_KEYPASS
 "$BUILD_TOOLS/aapt2" compile --dir app/src/main/res -o "$tmp/resources.zip"
 "$BUILD_TOOLS/aapt2" link -I "$ANDROID_JAR" --manifest "$manifest" --custom-package ir.robino.releasewatch \
